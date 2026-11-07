@@ -1,0 +1,14 @@
+{
+  "name": "auto-save",
+  "displayName": "Auto Save",
+  "description": "Save the active file automatically 1 second after you stop typing.",
+  "version": "0.1.0",
+  "author": "Fishason",
+  "entry": "plugin.lua",
+  "api": 1,
+  "permissions": {
+    "commands": true,
+    "editor.read": true,
+    "events.editor": true
+  }
+}
