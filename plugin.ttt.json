@@ -1,14 +1,16 @@
 {
   "name": "auto-save",
   "displayName": "Auto Save",
-  "description": "Save the active file automatically 1 second after you stop typing.",
-  "version": "0.1.0",
+  "description": "Save files automatically after a delay or when you switch files, like VS Code auto save.",
+  "version": "0.2.0",
   "author": "Fishason",
   "entry": "plugin.lua",
   "api": 1,
   "permissions": {
     "commands": true,
     "editor.read": true,
-    "events.editor": true
+    "events.editor": true,
+    "events.file": true,
+    "storage": true
   }
 }
