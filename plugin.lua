@@ -54,6 +54,10 @@ local function save(path)
 	if mode == "off" or waiting or not dirty[path] or not is_real_file(path) then
 		return
 	end
+	if path:match("/COMMIT_EDITMSG$") then
+		-- do not auto-save the git commit message file
+		return
+	end
 	local current = editor.file_path()
 	if current == path then
 		ttt.exec_command("file.save")
