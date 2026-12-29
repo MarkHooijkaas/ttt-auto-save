@@ -31,6 +31,13 @@ local last_mode = load("lastMode", "afterDelay")
 if last_mode == "off" or not MODES[last_mode] then
 	last_mode = "afterDelay"
 end
+
+local keep_whitespace = load("keepWhitespace", true)
+if type(keep_whitespace) ~= "boolean" then
+	keep_whitespace = true
+	store("keepWhitespace", keep_whitespace)
+end
+
 local delay = math.max(MIN_DELAY, math.floor(tonumber(load("delay", DEFAULT_DELAY)) or DEFAULT_DELAY))
 
 local dirty = {}
@@ -39,6 +46,7 @@ local active = editor.file_path()
 -- No other file is saved until the user answers it, so the dialog keeps acting
 -- on the file it asked about.
 local waiting = nil
+
 
 -- Untitled buffers have names like "untitled" or "Untitled-1", never absolute paths.
 local function is_real_file(path)
@@ -50,12 +58,21 @@ local function is_real_file(path)
 		or path:match("^\\\\") ~= nil -- \\server\share
 end
 
+local schedule, cancel  -- forward reference for debounce
 local function save(path)
 	if mode == "off" or waiting or not dirty[path] or not is_real_file(path) then
 		return
 	end
 	local current = editor.file_path()
 	if current == path then
+		if keep_whitespace and editor.current_line():match("[ \t]$") then
+			-- do not save the file if you are typing whitespace, to prevent trim on save
+			-- but re-schedule, e.g. if you move to other line?
+			if mode == "afterDelay" then
+				schedule(path)
+			end
+			return
+		end
 		ttt.exec_command("file.save")
 		if dirty[path] then
 			waiting = path
@@ -80,7 +97,7 @@ local function save(path)
 	ttt.open_file(current)
 end
 
-local schedule, cancel = ttt.debounce(delay, save)
+schedule, cancel = ttt.debounce(delay, save)
 
 local function set_mode(new_mode)
 	mode = new_mode
@@ -101,6 +118,12 @@ local function set_delay(ms)
 	store("delay", delay)
 	schedule, cancel = ttt.debounce(delay, save)
 	ttt.notify("Auto Save: delay set to " .. delay .. " ms")
+end
+
+local function set_keep_whitespace(val)
+	keep_whitespace = val
+	store("keepWhitespace", val)
+	ttt.notify("Auto Save: keepWhitespace set to " .. string(val))
 end
 
 local function open_delay_dialog()
@@ -203,6 +226,13 @@ ttt.register({
 			title = "Auto Save: Toggle",
 			handler = function()
 				set_mode(mode == "off" and last_mode or "off")
+			end,
+		},
+		{
+			id = "autoSave.toggleKeepWhitespace",
+			title = "Auto Save: Toggle Keep Whitespace",
+			handler = function()
+				set_keep_whitespace(not keep_whitespace)
 			end,
 		},
 		{

@@ -36,6 +36,16 @@ VS Code avoids this by skipping format on save for delayed auto saves. A plugin 
 - use `onFocusChange`, so the formatter runs only when you leave a file, or
 - set a longer delay with **Auto Save: Set Delay**.
 
+## Trim trailing whitespace on save
+If you have the setting "on save - Trim trailing whitespace",
+it is very difficult to extend a line, or start a new indented line.
+The auto-save will trim the whitespace you are typing.
+
+As a workaround there is a command **Auto Save: Toggle Keep Whitespace**.
+This will prevent auto-saving (and trimming) the file
+if the current line ends with a space or tab.
+This toggle is on by default, and stored with the other settings.
+
 ## Platforms
 
 Works on Linux, macOS and Windows. Files are saved when they have an absolute path:
